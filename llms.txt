@@ -29,6 +29,7 @@
 - [AI 리뷰어를 만들고 블라인드 시험을 봤다 — 리뷰 봇이 막힌 PR 을 대신 보는 스킬](https://yesj1234.github.io/posts/ai_pr_review_skill): 리뷰 봇의 시간당 한도에 막힌 PR 이 리뷰 없이 머지되던 문제를, 코드를 쓰는 에이전트와 같은 규칙을 읽는 리뷰 스킬로 메운 기록이에요. 시험 설계, 심각도 기준, 보안 가드, 비용 절감까지 다뤄요.
 - [SDK 비용 대신 1픽셀과 싸웠다 — 초대 코드를 서버에서 직접 이어 붙인 디퍼드 딥링크](https://yesj1234.github.io/posts/deferred_deeplink_in_house): 친구 초대 링크로 앱을 설치한 사람을 첫 실행 때 초대자와 연결하려고, Android 는 Play Install Referrer 로, iOS 는 서버 매칭으로 디퍼드 딥링크를 직접 만든 판단 과정과 그 대가를 정리했어요.
 - [로딩 23번을 2번으로, 기다림을 없앤 게 아니라 옮겼다](https://yesj1234.github.io/posts/onboarding_background_save_queue): 온보딩 설문에서 답할 때마다 서버 응답을 기다리던 구조를, 답변을 백그라운드 직렬 큐로 보내고 꼭 필요한 두 곳에서만 기다리도록 바꾼 구현기예요.
+- [Effective Java 2.](https://yesj1234.github.io/posts/effective_java_2): Methods common to all objects.
 - [Package - Photo manager by fluttercandies](https://yesj1234.github.io/posts/photo_manager): Exploring Flutter photo manager package.
 - [ScrollView in Flutter](https://yesj1234.github.io/posts/slivers): Get to know about CustomScrollView related widgets.
 - [Everything you need to know about git.](https://yesj1234.github.io/posts/git): How to use git as a professional developer.

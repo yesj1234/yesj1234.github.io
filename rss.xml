@@ -135,6 +135,14 @@
       <category>Flutter</category><category>BLoC</category><category>Django</category>
     </item>
     <item>
+      <title>Effective Java 2.</title>
+      <link>https://yesj1234.github.io/posts/effective_java_2</link>
+      <guid isPermaLink="true">https://yesj1234.github.io/posts/effective_java_2</guid>
+      <description>Methods common to all objects.</description>
+      <pubDate>Sat, 25 Oct 2025 15:00:00 GMT</pubDate>
+      <category>Java</category>
+    </item>
+    <item>
       <title>Package - Photo manager by fluttercandies</title>
       <link>https://yesj1234.github.io/posts/photo_manager</link>
       <guid isPermaLink="true">https://yesj1234.github.io/posts/photo_manager</guid>
@@ -236,14 +244,6 @@
       <guid isPermaLink="true">https://yesj1234.github.io/posts/responsive_layout</guid>
       <description>How to build responsive layout in flutter application. Learn about SafeArea, MediaQuery, LayoutBuilder and some best practices.</description>
       <pubDate>Tue, 29 Oct 2024 15:00:00 GMT</pubDate>
-      <category>Flutter</category>
-    </item>
-    <item>
-      <title>Flutter UI Challenge(3)</title>
-      <link>https://yesj1234.github.io/posts/flutter_ui_challenge3</link>
-      <guid isPermaLink="true">https://yesj1234.github.io/posts/flutter_ui_challenge3</guid>
-      <description>Learn some advanced usage of StatefulWidget, Widget builder, AnimatedWidget, and Transform.</description>
-      <pubDate>Tue, 15 Oct 2024 15:00:00 GMT</pubDate>
       <category>Flutter</category>
     </item>
   </channel>
