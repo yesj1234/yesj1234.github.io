@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ClockClock 24 · Bambu Lab A1 (8×3) Build Preview</title>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1f242e;
+      --border: #2a303d;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #d0d7e2;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge.accent {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1.35fr 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card h2 small {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    model-viewer {
+      width: 100%;
+      height: min(62vh, 520px);
+      background: radial-gradient(circle at 50% 45%, #232836 0%, #13161d 100%);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      --poster-color: transparent;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    button {
+      font: inherit;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: #4b5568; background: #262c38; }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .legend {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .spec-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .spec-box .k {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .spec-box .v {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--card-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cbd5e1;
+    }
+    .prog-bar {
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 16px;
+      border: 1px solid var(--border);
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.25s ease;
+    }
+    .phase {
+      margin-bottom: 16px;
+    }
+    .phase:last-child { margin-bottom: 0; }
+    .phase-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      margin: 0 0 8px;
+    }
+    .chk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chk {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      user-select: none;
+    }
+    .chk:hover { border-color: var(--border); }
+    .chk input {
+      margin-top: 3px;
+      accent-color: var(--ok);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .chk.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .chk small {
+      display: block;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 1px;
+    }
+    .svg-box {
+      background: #12151c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .note {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+      font-size: 12.5px;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ClockClock 24 · Bambu Lab A1 (8×3)</h1>
+        <p class="sub">256×256mm 베드 맞춤 풀 3D 프린팅 모듈형 조립 미리보기 &amp; 출력 체크리스트</p>
+      </div>
+      <div class="badges">
+        <span class="badge accent">8×3 (24 Clocks · 48 Axes)</span>
+        <span class="badge">806 × 306 × 34.5 mm</span>
+        <span class="badge">Support-Free (서포트 0)</span>
+      </div>
+    </header>
+
+    <!-- 3D Viewer -->
+    <section class="card" style="margin-bottom: 18px;">
+      <h2>
+        3D 조립 미리보기
+        <small>드래그 회전 · 휠/핀치 확대 · 우클릭 이동</small>
+      </h2>
+      <model-viewer
+        id="mv"
+        src="./a1_assembly_8x3.glb"
+        camera-controls
+        shadow-intensity="0.8"
+        exposure="1.05"
+        camera-orbit="20deg 72deg 1.15m"
+        interaction-prompt="none"
+        loading="eager">
+      </model-viewer>
+      <div class="controls">
+        <button onclick="setView('0deg 90deg 1.15m', this)" class="active">정면</button>
+        <button onclick="setView('180deg 90deg 1.15m', this)">후면 (PCB 8장)</button>
+        <button onclick="setView('30deg 65deg 1.15m', this)">등각뷰</button>
+        <button onclick="setView('90deg 90deg 1.15m', this)">측면 (두께 34.5mm)</button>
+        <button id="rotBtn" onclick="toggleRotate()">자동 회전</button>
+        <div class="legend">
+          <span><i class="dot" style="background:#f2f2f5"></i>전면 베젤 (8조각)</span>
+          <span><i class="dot" style="background:#2e333d;border:1px solid #555"></i>바디 섀시 (8조각)</span>
+          <span><i class="dot" style="background:#1a945c"></i>Slave PCB (8장)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2D Tile Split Map -->
+    <section class="card" style="margin-bottom: 18px;">
+      <h2>
+        8×3 타일 분할 &amp; Slave PCB 배치도
+        <small>시계 원(Ø86mm)을 자르지 않는 8조각 분할 · 최대 타일 203 × 207.5 mm</small>
+      </h2>
+      <div class="svg-box">
+        <svg viewBox="-430 -185 860 365" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer case 806x306 -->
+          <rect x="-403" y="-153" width="806" height="306" rx="4" fill="#1b202b" stroke="#64748b" stroke-width="2"/>
+          <!-- PCB silhouettes (8 boards: cx-20 .. cx+40.2, y -120..120.1) -->
+          <g fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="1" stroke-dasharray="4 3">
+            <rect x="-370" y="-120" width="60.2" height="240.1"/>
+            <rect x="-270" y="-120" width="60.2" height="240.1"/>
+            <rect x="-170" y="-120" width="60.2" height="240.1"/>
+            <rect x="-70"  y="-120" width="60.2" height="240.1"/>
+            <rect x="30"   y="-120" width="60.2" height="240.1"/>
+            <rect x="130"  y="-120" width="60.2" height="240.1"/>
+            <rect x="230"  y="-120" width="60.2" height="240.1"/>
+            <rect x="330"  y="-120" width="60.2" height="240.1"/>
+          </g>
+          <!-- 24 dial circles (D=86 -> R=43) -->
+          <g fill="#0f1115" stroke="#94a3b8" stroke-width="1.5">
+            <!-- Row 2 (top, y=-100 in SVG) -->
+            <circle cx="-350" cy="-100" r="43"/><circle cx="-250" cy="-100" r="43"/>
+            <circle cx="-150" cy="-100" r="43"/><circle cx="-50"  cy="-100" r="43"/>
+            <circle cx="50"   cy="-100" r="43"/><circle cx="150"  cy="-100" r="43"/>
+            <circle cx="250"  cy="-100" r="43"/><circle cx="350"  cy="-100" r="43"/>
+            <!-- Row 1 (mid, y=0) -->
+            <circle cx="-350" cy="0" r="43"/><circle cx="-250" cy="0" r="43"/>
+            <circle cx="-150" cy="0" r="43"/><circle cx="-50"  cy="0" r="43"/>
+            <circle cx="50"   cy="0" r="43"/><circle cx="150"  cy="0" r="43"/>
+            <circle cx="250"  cy="0" r="43"/><circle cx="350"  cy="0" r="43"/>
+            <!-- Row 0 (bot, y=+100 in SVG) -->
+            <circle cx="-350" cy="100" r="43"/><circle cx="-250" cy="100" r="43"/>
+            <circle cx="-150" cy="100" r="43"/><circle cx="-50"  cy="100" r="43"/>
+            <circle cx="50"   cy="100" r="43"/><circle cx="150"  cy="100" r="43"/>
+            <circle cx="250"  cy="100" r="43"/><circle cx="350" cy="100" r="43"/>
+          </g>
+          <!-- Center dots -->
+          <g fill="#3b82f6">
+            <circle cx="-350" cy="-100" r="2.5"/><circle cx="-250" cy="-100" r="2.5"/><circle cx="-150" cy="-100" r="2.5"/><circle cx="-50" cy="-100" r="2.5"/>
+            <circle cx="50" cy="-100" r="2.5"/><circle cx="150" cy="-100" r="2.5"/><circle cx="250" cy="-100" r="2.5"/><circle cx="350" cy="-100" r="2.5"/>
+            <circle cx="-350" cy="0" r="2.5"/><circle cx="-250" cy="0" r="2.5"/><circle cx="-150" cy="0" r="2.5"/><circle cx="-50" cy="0" r="2.5"/>
+            <circle cx="50" cy="0" r="2.5"/><circle cx="150" cy="0" r="2.5"/><circle cx="250" cy="0" r="2.5"/><circle cx="350" cy="0" r="2.5"/>
+            <circle cx="-350" cy="100" r="2.5"/><circle cx="-250" cy="100" r="2.5"/><circle cx="-150" cy="100" r="2.5"/><circle cx="-50" cy="100" r="2.5"/>
+            <circle cx="50" cy="100" r="2.5"/><circle cx="150" cy="100" r="2.5"/><circle cx="250" cy="100" r="2.5"/><circle cx="350" cy="100" r="2.5"/>
+          </g>
+          <!-- Tile seam lines -->
+          <g stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4">
+            <line x1="-200" y1="-153" x2="-200" y2="153"/>
+            <line x1="0"    y1="-153" x2="0"    y2="153"/>
+            <line x1="200"  y1="-153" x2="200"  y2="153"/>
+            <line x1="-403" y1="50"   x2="403"  y2="50"/>
+          </g>
+          <!-- Labels -->
+          <g fill="#fbbf24" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">
+            <text x="-301" y="-161">top_left (203×203)</text>
+            <text x="-100" y="-161">top_mid #1 (200×203)</text>
+            <text x="100"  y="-161">top_mid #2 (200×203)</text>
+            <text x="301"  y="-161">top_right (203×203)</text>
+            <text x="-301" y="170">bot_left (203×103)</text>
+            <text x="-100" y="170">bot_mid #1 (200×103)</text>
+            <text x="100"  y="170">bot_mid #2 (200×103)</text>
+            <text x="301"  y="170">bot_right (203×103)</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <div class="grid grid-2">
+      <!-- Interactive Checklist -->
+      <section class="card">
+        <h2>
+          출력 &amp; 조립 체크리스트
+          <small id="progText">0 / 0 완료</small>
+        </h2>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+
+        <div id="checklist"></div>
+        <div style="margin-top:12px; text-align:right;">
+          <button onclick="resetChecks()" style="font-size:12px;color:var(--muted);">체크 초기화</button>
+        </div>
+      </section>
+
+      <!-- Specs & Parts -->
+      <div class="grid">
+        <section class="card">
+          <h2>핵심 치수 (Gerber · 캘리퍼 실측)</h2>
+          <div class="specs">
+            <div class="spec-box"><div class="k">전체 외곽</div><div class="v">806 × 306 × 34.5 mm</div></div>
+            <div class="spec-box"><div class="k">시계 피치 (PCB 고정)</div><div class="v">100.0 × 100.0 mm</div></div>
+            <div class="spec-box"><div class="k">오목 다이얼 / 깊이</div><div class="v">Ø86.0 mm / 8.0 mm</div></div>
+            <div class="spec-box"><div class="k">전면 축 돌출 여유</div><div class="v">9.99 mm (바늘 6.2mm)</div></div>
+            <div class="spec-box"><div class="k">시침 / 분침 축</div><div class="v">Ø4.05 / Ø1.50 mm</div></div>
+            <div class="spec-box"><div class="k">Slave PCB 1장</div><div class="v">60.2 × 240.1 mm</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Bambu Studio 권장 세팅</h2>
+          <table>
+            <thead>
+              <tr><th>구분</th><th>노즐</th><th>레이어</th><th>비고</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>바늘 (<code>FIT</code> / <code>plate</code>)</td>
+                <td><strong>0.2mm</strong></td>
+                <td>0.10mm</td>
+                <td>Matte PLA · 외벽 저속 · 엘리펀트풋 보정 0.15mm</td>
+              </tr>
+              <tr>
+                <td>베젤 / 바디 / 커버</td>
+                <td><strong>0.4mm</strong></td>
+                <td>0.20mm</td>
+                <td>서포트 OFF · 벽 3줄 · Gyroid 15% · 앞면 바닥 배치</td>
+              </tr>
+              <tr>
+                <td>납땜 지그 / 브래킷</td>
+                <td><strong>0.4mm</strong></td>
+                <td>0.20mm</td>
+                <td>PLA+ 또는 PETG · 벽 4줄 · 채움 25%</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>체결용 M3 나사 BOM</h2>
+          <table>
+            <thead>
+              <tr><th>규격</th><th class="num">수량</th><th>용도</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>M3 × 8mm</code> 둥근머리</td><td class="num">약 150개</td><td>베젤↔바디, PCB 스탠드오프, 후면 커버</td></tr>
+              <tr><td><code>M3 × 10mm</code> + 너트</td><td class="num">약 30세트</td><td>인접 바디 타일 격벽 결합</td></tr>
+              <tr><td><code>M3 × 14mm</code> 나사</td><td class="num">4개</td><td>벽걸이 키홀 브래킷 2개 고정</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <div class="note">
+      ⚠️ <strong>개인 제작 미리보기 페이지</strong>: 원작사(Humans Since 1982) 디자인권 보호를 위해 CAD/STL 설계 파일은 공개하지 않으며, 로컬 Private 저장소(<code>yesj1234/clockclock</code>)에서만 관리합니다.
+    </div>
+
+    <footer>
+      <a href="/">← yesj1234.github.io 홈으로</a>
+    </footer>
+  </div>
+
+  <script>
+    const mv = document.getElementById('mv');
+    function setView(orbit, btn) {
+      mv.cameraOrbit = orbit;
+      document.querySelectorAll('.controls button').forEach(b => {
+        if (b.id !== 'rotBtn') b.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+    }
+    function toggleRotate() {
+      const btn = document.getElementById('rotBtn');
+      const on = !mv.hasAttribute('auto-rotate');
+      if (on) mv.setAttribute('auto-rotate', '');
+      else mv.removeAttribute('auto-rotate');
+      btn.classList.toggle('active', on);
+    }
+
+    const ITEMS = [
+      {
+        phase: '1단계 · 테스트 & 납땜 지그',
+        items: [
+          ['jig', 'pcb_soldering_jig.stl 출력 (71.9×249.8×12.5mm)', '0.4mm 노즐 · PLA+ 권장 · 1피스 통짜'],
+          ['fit', 'out_3d/FIT_*.stl 10종 출력 & 모터 축 피팅 확정', '0.2mm 노즐 · 확정 clear 값을 hands3d.py에 반영'],
+          ['t1x1', 'test_1x1_bezel + body.stl 출력 & 1시계 조립 검증', '0.4mm 노즐 · 바늘 간섭·오목 깊이 확인'],
+        ]
+      },
+      {
+        phase: '2단계 · 바늘 본품 (0.2mm 노즐)',
+        items: [
+          ['h_hour', 'hand_hour_plate_28.stl 출력 (시침 24 + 여분 4)', '176.5×97.8mm · Matte PLA'],
+          ['h_min',  'hand_min_plate_28.stl 출력 (분침 24 + 여분 4)', '174.0×96.5mm · Matte PLA'],
+        ]
+      },
+      {
+        phase: '3단계 · 전면 베젤 8조각 (0.4mm 노즐 · 앞면 바닥)',
+        items: [
+          ['bz_tl', 'bezel_top_left_x1.stl (203×203×8mm)', '서포트 OFF · PEI 바닥 마감'],
+          ['bz_tm1', 'bezel_top_mid_x2.stl — #1 (200×203×8mm)', '2개 중 1번째'],
+          ['bz_tm2', 'bezel_top_mid_x2.stl — #2 (200×203×8mm)', '2개 중 2번째'],
+          ['bz_tr', 'bezel_top_right_x1.stl (203×203×8mm)', ''],
+          ['bz_bl', 'bezel_bot_left_x1.stl (203×103×8mm)', ''],
+          ['bz_bm1', 'bezel_bot_mid_x2.stl — #1 (200×103×8mm)', '2개 중 1번째'],
+          ['bz_bm2', 'bezel_bot_mid_x2.stl — #2 (200×103×8mm)', '2개 중 2번째'],
+          ['bz_br', 'bezel_bot_right_x1.stl (203×103×8mm)', ''],
+        ]
+      },
+      {
+        phase: '4단계 · 바디 섀시 8조각 + 후면 커버 + 벽걸이',
+        items: [
+          ['bd_top', 'body_top_left / mid×2 / right (4조각, 최대 203×207.5mm)', 'PCB 스탠드오프 보스 일체형 · 서포트 OFF'],
+          ['bd_bot', 'body_bot_left / mid×2 / right (4조각, 최대 203×103mm)', '상단 탭과 퍼즐 결합 · M3 격벽 볼트 체결'],
+          ['rear',   'rear_* 후면 커버 8조각 (2.4mm) + wall_mount_bracket ×2', 'Master 점검구·환기구·벽걸이 브래킷'],
+        ]
+      },
+      {
+        phase: '5단계 · PCB 납땜 & 최종 조립',
+        items: [
+          ['sold1', '실전 PCB 1장 납땜 + 쇼트 점검 + board_test.ino 통과', 'VID6606 → DIP/JST → Pico → 모터(지그 사용)'],
+          ['sold7', '나머지 Slave PCB 7장 일괄 납땜 & 동작 확인', '총 8보드 / 24시계 / 48축'],
+          ['asm',   '8×3 프레임 결합 → PCB 8장 고정 → 바늘 48개 장착 & 영점', 'M3 볼트/너트 체결 후 시운전'],
+        ]
+      }
+    ];
+
+    const KEY = 'clockclock_a1_checks_v1';
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+
+    function renderChecks() {
+      const root = document.getElementById('checklist');
+      let total = 0, done = 0;
+      root.innerHTML = ITEMS.map(g => `
+        <div class="phase">
+          <div class="phase-title">${g.phase}</div>
+          <div class="chk-list">
+            ${g.items.map(([id, title, desc]) => {
+              total++;
+              const checked = !!state[id];
+              if (checked) done++;
+              return `<label class="chk ${checked ? 'done' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${id}', this.checked)" />
+                <span>${title}${desc ? `<small>${desc}</small>` : ''}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('progText').textContent = `${done} / ${total} 완료 (${Math.round(done/total*100)}%)`;
+      document.getElementById('progFill').style.width = `${(done / total) * 100}%`;
+    }
+
+    window.toggleCheck = (id, val) => {
+      state[id] = val;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      renderChecks();
+    };
+    window.resetChecks = () => {
+      if (!confirm('체크리스트를 초기화할까요?')) return;
+      state = {};
+      try { localStorage.removeItem(KEY); } catch {}
+      renderChecks();
+    };
+
+    renderChecks();
+  </script>
+</body>
+</html>
