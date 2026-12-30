@@ -294,13 +294,101 @@
       background: linear-gradient(90deg, var(--accent), var(--ok));
       transition: width 0.25s ease;
     }
-    .phase { margin-bottom: 16px; }
+    .phase { margin-bottom: 18px; }
     .phase:last-child { margin-bottom: 0; }
+    .phase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 8px;
+      flex-wrap: wrap;
+    }
     .phase-title {
       font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .phase-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .p-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+    .p0 { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .p1 { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
+    .p2 { background: rgba(234, 179, 8, 0.16); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+    .p3 { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .imp-tag {
+      display: inline-block;
+      font-size: 10.5px;
       font-weight: 600;
-      color: #93c5fd;
-      margin: 0 0 8px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 6px;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .imp-crit { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .imp-high { background: rgba(249, 115, 22, 0.16); color: #fdba74; }
+    .imp-mid  { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+    .imp-low  { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-row button {
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-row button.on {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+    .done-summary {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #bbf7d0;
+    }
+    .done-summary summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .done-summary summary::-webkit-details-marker { display: none; }
+    .done-summary ul {
+      margin: 8px 0 2px;
+      padding-left: 18px;
+      color: #d1fae5;
+      line-height: 1.6;
     }
     .chk-list {
       display: flex;
@@ -478,10 +566,28 @@
       <!-- Interactive Checklist -->
       <section class="card">
         <h2>
-          출력 &amp; 조립 체크리스트
+          우선순위별 진행 체크리스트
           <small id="progText">0 / 0 완료</small>
         </h2>
         <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        <details class="done-summary">
+          <summary>
+            <span>✅ 선행 준비 완료 (6건 · 핵심 부품 입고 및 A1 도면 완성)</span>
+            <span style="font-weight:400;opacity:.75;font-size:11px">펼쳐보기 ▾</span>
+          </summary>
+          <ul>
+            <li>모터 24개 입고 · 360° 엔드스톱 통과 · 캘리퍼 실측 완료</li>
+            <li>JLCPCB Slave PCB 10장 · VID6606 20개 입고</li>
+            <li>인두기 · Amtech 플럭스 · 솔더윅 · 유연납 입고</li>
+            <li>Bambu Lab A1 단품 주문 완료 (12/30)</li>
+            <li>8×3 레이아웃 교정 &amp; A1(256mm) 풀 3D 프린팅 STL 생성 완료</li>
+          </ul>
+        </details>
+        <div class="filter-row" id="filters">
+          <button type="button" data-f="all" class="on">전체</button>
+          <button type="button" data-f="todo">남은 작업만</button>
+          <button type="button" data-f="urgent">P0·P1 핵심만</button>
+        </div>
         <div class="tip-bar">
           💡 <button type="button" class="term" data-term="demo">파란 점선 밑줄</button> 용어를 마우스로 올리거나 탭하면 그 자리에서 바로 설명이 뜹니다.
         </div>
@@ -648,73 +754,86 @@
       pico: ['Raspberry Pi Pico', '각 보드에 1개씩 올라가 모터 3개를 실제로 제어하는 소형 컨트롤러입니다.'],
       short_check: ['쇼트 점검 (합선 검사)', '전원을 넣기 전에 납땜 실수로 +5V와 GND가 붙어버리지 않았는지 멀티미터 도통(삐-) 모드로 미리 확인하는 안전 검사입니다.'],
       board_test: ['board_test.ino', '보드 1장 납땜을 마친 뒤 모터 3개(시침·분침 6축)가 정상 회전하는지 확인하는 아두이노 테스트 코드입니다.'],
-      zeroing: ['영점 맞추기', '마지막에 바늘 48개를 모두 12시 방향(기준 각도)에 나란히 맞춰 꽂는 작업입니다.']
+      zeroing: ['영점 맞추기', '마지막에 바늘 48개를 모두 12시 방향(기준 각도)에 나란히 맞춰 꽂는 작업입니다.'],
+      d1mini: ['WEMOS D1 mini Lite', '8개 보드 중 1장(Master)에 꽂아 Wi-Fi로 현재 시각(NTP)을 받아오는 작은 무선 보드입니다. 국내 재고가 적어 알리 해외배송이 가장 오래 걸립니다.'],
+      smd_practice: ['SMD 연습 기판 (SOP 포함)', '실전 PCB의 VID6606 칩을 망치기 전에 15~30분 드래그 납땜과 솔더윅 감각을 미리 익히는 저렴한 연습용 기판입니다.']
     };
 
     const t = (key, label) => `<button type="button" class="term" data-term="${key}">${label}</button>`;
+    const imp = (cls, label) => `<span class="imp-tag ${cls}">${label}</span>`;
 
+    // 우선순위(P0~P3) & 중요도 중심 체크리스트
     const ITEMS = [
       {
-        phase: '1단계 · 테스트 & 납땜 도구 먼저 뽑기',
+        p: 'p0', badge: 'P0',
+        phase: '지금 바로 주문 · 리드타임 선행 확보',
+        sub: '배송 지연 방지 — 이거 안 오면 다음 단계가 막힘',
         items: [
-          ['jig', `${t('jig', '직각 납땜 지그')} 출력 (<code>pcb_soldering_jig.stl</code>)`, `${t('nozzle04', '0.4mm 노즐')} · ${t('pla_plus', 'PLA+')} 추천 · A1 한 판에 통째로 출력 (71.9×249.8mm)`],
-          ['fit', `바늘 ${t('fit', '구멍 크기 피팅 테스트')} 10종 출력 &amp; 모터 축에 끼워보기`, `${t('nozzle02', '0.2mm 노즐')} · 딱 맞는 여유값(clear)을 <code>hands3d.py</code>에 반영`],
-          ['t1x1', `시계 1개 테스트 케이스 출력 (<code>test_1x1_bezel/body.stl</code>)`, `${t('nozzle04', '0.4mm 노즐')} · 바늘이 ${t('recess', '오목 공간')}에 안 걸리는지 사전 검증`],
+          ['ord_d1', `${t('d1mini', 'WEMOS D1 mini Lite')} ×2 해외 주문 (알리)${imp('imp-crit', '배송 최장 · 최우선')}`, '해외배송이라 가장 먼저 주문해야 전체 일정이 안 밀림'],
+          ['ord_a1', `A1 필수 소모품 주문 — ${t('matte_pla', 'Matte PLA')} · ${t('pla_plus', 'PLA+')} · ${t('nozzle02', '0.2mm 노즐')}${imp('imp-crit', '블로커')}`, '필라멘트 없으면 A1 도착해도 바로 테스트 불가 (스풀 포함 확인)'],
+          ['ord_dm', `디바이스마트 일괄 주문 — ${t('pico', 'Pico')} ×9 · ${t('dip', 'DIP')} ×9 · ${t('jst', 'JST')} · 5V 3A 어댑터${imp('imp-high', '납땜 필수')}`, `${t('smd_practice', 'SMD 연습 기판')} 미보유 시 함께 장바구니 추가`],
+          ['ord_m3', `조립용 ${t('m3', 'M3 나사')} 세트 구매 (×8mm 150 · ×10mm+너트 30 · ×14mm 4)${imp('imp-mid', '조립 필수')}`, '쿠팡/디바이스마트/철물점 어디서나 구매 가능'],
         ]
       },
       {
-        phase: '2단계 · 시계 바늘 48개 본품 출력',
+        p: 'p1', badge: 'P1',
+        phase: '핵심 검증 · 실패 비용 0으로 만들기',
+        sub: '본품 대량 출력·납땜 전에 반드시 통과할 4가지 관문',
         items: [
-          ['h_hour', `시침 28개 한 판 출력 (<code>hand_hour_plate_28.stl</code>)`, `${t('nozzle02', '0.2mm 노즐')} · ${t('matte_pla', 'Matte PLA')} · 24개 + 여분 4개`],
-          ['h_min',  `분침 28개 한 판 출력 (<code>hand_min_plate_28.stl</code>)`, `${t('nozzle02', '0.2mm 노즐')} · ${t('matte_pla', 'Matte PLA')} · ${t('elephant', '엘리펀트 풋 보정')} 0.15mm`],
+          ['v_jig', `${t('jig', '직각 납땜 지그')} 출력 (<code>pcb_soldering_jig.stl</code>)${imp('imp-crit', '납땜 품질 핵심')}`, `${t('nozzle04', '0.4mm 노즐')} · ${t('pla_plus', 'PLA+')} · A1 1피스 통짜 (71.9×249.8mm)`],
+          ['v_fit', `바늘 ${t('fit', '구멍 크기 피팅 테스트')} 10종 출력 &amp; 축 끼움 확정${imp('imp-crit', '치수 확정')}`, `${t('nozzle02', '0.2mm 노즐')} · 확정 여유값(clear)을 <code>hands3d.py</code>에 반영`],
+          ['v_1x1', `시계 1개 테스트 케이스 출력 &amp; 바늘·PCB 실물 조립 검증${imp('imp-high', '간섭 확인')}`, `<code>test_1x1_bezel/body.stl</code> · ${t('recess', '오목 깊이')}와 축 돌출 간섭 확인`],
+          ['v_pcb1', `연습기판 워밍업 → 실전 ${t('slave_pcb', '기판')} 1장 납땜 &amp; ${t('board_test', '동작 테스트')} 통과${imp('imp-crit', '핵심 관문')}`, `순서: ${t('vid6606', 'VID6606')} → ${t('dip', 'DIP')}·${t('jst', 'JST')} → ${t('pico', 'Pico')} → 모터(${t('jig', '지그')}) · 전원 전 ${t('short_check', '쇼트 점검')} 필수`],
         ]
       },
       {
-        phase: '3단계 · 앞면 테두리 판(베젤) 8조각 출력',
+        p: 'p2', badge: 'P2',
+        phase: '본품 대량 생산 · 검증 통과 후 병렬 진행',
+        sub: '프린터 돌리는 동안 나머지 기판 납땜 병행 가능',
         items: [
-          ['bz_tl',  `${t('bezel', '베젤')} 상단 왼쪽 — <code>bezel_top_left_x1.stl</code> (203×203mm)`, `${t('support', '서포트 끄기')} · ${t('pei', 'PEI 바닥 마감')} (앞면이 바닥을 보게)`],
-          ['bz_tm1', `${t('bezel', '베젤')} 상단 중앙 #1 — <code>bezel_top_mid_x2.stl</code> (200×203mm)`, '같은 파일 2개 중 1번째'],
-          ['bz_tm2', `${t('bezel', '베젤')} 상단 중앙 #2 — <code>bezel_top_mid_x2.stl</code> (200×203mm)`, '같은 파일 2개 중 2번째'],
-          ['bz_tr',  `${t('bezel', '베젤')} 상단 오른쪽 — <code>bezel_top_right_x1.stl</code> (203×203mm)`, ''],
-          ['bz_bl',  `${t('bezel', '베젤')} 하단 왼쪽 — <code>bezel_bot_left_x1.stl</code> (203×103mm)`, ''],
-          ['bz_bm1', `${t('bezel', '베젤')} 하단 중앙 #1 — <code>bezel_bot_mid_x2.stl</code> (200×103mm)`, '같은 파일 2개 중 1번째'],
-          ['bz_bm2', `${t('bezel', '베젤')} 하단 중앙 #2 — <code>bezel_bot_mid_x2.stl</code> (200×103mm)`, '같은 파일 2개 중 2번째'],
-          ['bz_br',  `${t('bezel', '베젤')} 하단 오른쪽 — <code>bezel_bot_right_x1.stl</code> (203×103mm)`, ''],
+          ['p_hands', `시계 바늘 48개(+여분 8개) 본품 출력${imp('imp-high', '외관 핵심')}`, `<code>hand_hour/min_plate_28.stl</code> · ${t('nozzle02', '0.2mm 노즐')} · ${t('matte_pla', 'Matte PLA')} · ${t('elephant', '엘리펀트 풋 보정')} 0.15mm`],
+          ['p_pcb7', `나머지 ${t('slave_pcb', '기판')} 7장 일괄 납땜 &amp; 동작 검증${imp('imp-high', '하드웨어 완성')}`, '공정 묶음 작업(7장 칩 전부 → 커넥터 전부 → Pico → 모터)으로 품질 균일화'],
+          ['p_body_t', `${t('body', '바디')} 상단 4조각 출력 (<code>body_top_left / mid×2 / right</code>)${imp('imp-mid', '구조 뼈대')}`, `${t('standoff', '기판 띄움 기둥')} 일체형 · ${t('support', '서포트 끄기')} · 베젤보다 먼저 뽑으면 기판 가조립 가능`],
+          ['p_body_b', `${t('body', '바디')} 하단 4조각 출력 (<code>body_bot_left / mid×2 / right</code>)${imp('imp-mid', '구조 뼈대')}`, `상단 탭과 끼우고 ${t('rib', '칸막이 벽')}을 M3×10 볼트·너트로 결합`],
+          ['p_bezel_t', `${t('bezel', '베젤')} 상단 4조각 출력 (<code>bezel_top_left / mid×2 / right</code>)${imp('imp-mid', '전면 외장')}`, `${t('pei', 'PEI 바닥 마감')} (앞면 바닥) · ${t('support', '서포트 끄기')}`],
+          ['p_bezel_b', `${t('bezel', '베젤')} 하단 4조각 출력 (<code>bezel_bot_left / mid×2 / right</code>)${imp('imp-mid', '전면 외장')}`, `${t('pei', 'PEI 바닥 마감')} · 203×103 / 200×103mm`],
         ]
       },
       {
-        phase: '4단계 · 본체 틀(바디) 8조각 + 후면 커버 + 벽걸이',
+        p: 'p3', badge: 'P3',
+        phase: '최종 조립 · 시운전 · 마감 (후순위)',
+        sub: '시계가 정상 동작하는 걸 확인한 뒤 마지막에 닫고 걸기',
         items: [
-          ['bd_top', `${t('body', '바디')} 상단 4조각 (<code>body_top_left / mid×2 / right</code>)`, `${t('standoff', '기판 띄움 기둥')} 일체형 · ${t('support', '서포트 끄기')}`],
-          ['bd_bot', `${t('body', '바디')} 하단 4조각 (<code>body_bot_left / mid×2 / right</code>)`, `상단 탭과 끼워 맞춘 뒤 ${t('rib', '칸막이 벽')}을 M3 볼트로 결합`],
-          ['rear',   `후면 커버 8조각 (<code>rear_*</code>) + ${t('keyhole', '벽걸이 브래킷')} 2개`, `${t('master_access', 'Master 점검구')}·환기구 포함`],
-        ]
-      },
-      {
-        phase: '5단계 · 회로기판 납땜 & 최종 조립',
-        items: [
-          ['sold1', `실전 ${t('slave_pcb', '기판')} 1장 납땜 → ${t('short_check', '쇼트 점검')} → ${t('board_test', '동작 테스트')}`, `순서: ${t('vid6606', 'VID6606')} → ${t('dip', 'DIP')}·${t('jst', 'JST')} → ${t('pico', 'Pico')} → 모터(${t('jig', '지그')} 사용)`],
-          ['sold7', `나머지 ${t('slave_pcb', '기판')} 7장 일괄 납땜 &amp; 동작 확인`, '총 8보드 · 24시계 · 48축 검증'],
-          ['asm',   `8×3 프레임 결합 → 기판 8장 고정 → 바늘 48개 ${t('zeroing', '영점 맞추기')}`, `${t('m3', 'M3 나사')}로 체결 후 최종 시운전`],
+          ['f_asm', `8×3 프레임 결합 → 기판 8장 고정 &amp; 배선 → 바늘 48개 ${t('zeroing', '영점 맞추기')}${imp('imp-high', '최종 시운전')}`, '24시계 전체 동기화·애니메이션 동작 확인'],
+          ['f_rear', `후면 커버 8조각 (<code>rear_*</code>) 출력 &amp; 장착${imp('imp-low', '선택 · 마감')}`, `${t('master_access', 'Master 점검구')}·환기구 포함 · 시운전 완료 후 닫기`],
+          ['f_wall', `${t('keyhole', '벽걸이 브래킷')} 2개 출력 (<code>wall_mount_bracket_x2.stl</code>) &amp; 설치${imp('imp-low', '설치 마감')}`, `${t('pla_plus', 'PLA+')} 또는 ${t('petg', 'PETG')} · ${t('walls', '벽 4줄')} · M3×14 나사 4개로 고정`],
         ]
       }
     ];
 
-    const KEY = 'clockclock_a1_checks_v1';
+    const KEY = 'clockclock_a1_checks_v2';
     let state = {};
+    let currentFilter = 'all';
     try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
 
     function renderChecks() {
       const root = document.getElementById('checklist');
       let total = 0, done = 0;
-      root.innerHTML = ITEMS.map(g => `
+      ITEMS.forEach(g => g.items.forEach(([id]) => { total++; if (state[id]) done++; }));
+
+      const html = ITEMS.map(g => {
+        if (currentFilter === 'urgent' && g.p !== 'p0' && g.p !== 'p1') return '';
+        const visible = g.items.filter(([id]) => currentFilter !== 'todo' || !state[id]);
+        if (!visible.length) return '';
+        return `
         <div class="phase">
-          <div class="phase-title">${g.phase}</div>
+          <div class="phase-head">
+            <div class="phase-title"><span class="p-badge ${g.p}">${g.badge}</span>${g.phase}</div>
+            <span class="phase-sub">${g.sub}</span>
+          </div>
           <div class="chk-list">
-            ${g.items.map(([id, title, desc]) => {
-              total++;
+            ${visible.map(([id, title, desc]) => {
               const checked = !!state[id];
-              if (checked) done++;
               return `<div class="chk ${checked ? 'done' : ''}" data-chk-id="${id}">
                 <input type="checkbox" ${checked ? 'checked' : ''} aria-label="완료 체크" />
                 <div class="chk-body">
@@ -724,11 +843,21 @@
               </div>`;
             }).join('')}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
+
+      root.innerHTML = html || '<p style="color:var(--muted);font-size:13px;text-align:center;padding:18px 0">해당 필터에 남은 작업이 없습니다 🎉</p>';
       document.getElementById('progText').textContent = `${done} / ${total} 완료 (${Math.round(done/total*100)}%)`;
       document.getElementById('progFill').style.width = `${(done / total) * 100}%`;
     }
+
+    document.getElementById('filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-f]');
+      if (!btn) return;
+      currentFilter = btn.dataset.f;
+      document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b === btn));
+      renderChecks();
+    });
 
     // Checkbox toggling (ignores clicks on .term buttons!)
     document.getElementById('checklist').addEventListener('click', (e) => {
