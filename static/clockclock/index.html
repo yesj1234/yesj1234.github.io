@@ -95,11 +95,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .card h2 small {
       font-size: 12px;
       font-weight: 400;
       color: var(--muted);
+    }
+    .tip-bar {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 8px;
+      padding: 7px 11px;
+      margin-bottom: 14px;
     }
     model-viewer {
       width: 100%;
@@ -116,7 +126,7 @@
       margin-top: 12px;
       align-items: center;
     }
-    button {
+    .controls button, .btn-ghost {
       font: inherit;
       font-size: 13px;
       padding: 6px 12px;
@@ -127,8 +137,8 @@
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
-    button:hover { border-color: #4b5568; background: #262c38; }
-    button.active {
+    .controls button:hover, .btn-ghost:hover { border-color: #4b5568; background: #262c38; }
+    .controls button.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
@@ -161,7 +171,7 @@
       padding: 10px 12px;
     }
     .spec-box .k {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-bottom: 2px;
     }
@@ -179,27 +189,103 @@
       text-align: left;
       padding: 8px 10px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
     th {
       color: var(--muted);
       font-weight: 500;
       font-size: 12px;
     }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       background: var(--card-2);
-      padding: 2px 6px;
+      padding: 1px 5px;
       border-radius: 5px;
       color: #cbd5e1;
+    }
+    /* Inline Interactive Term */
+    .term {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 1.5px dashed rgba(96, 165, 250, 0.72);
+      color: #bfdbfe;
+      font: inherit;
+      padding: 0 1px;
+      margin: 0;
+      cursor: help;
+      border-radius: 2px 2px 0 0;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      display: inline;
+      line-height: inherit;
+      text-align: left;
+    }
+    .term:hover, .term.open {
+      background: rgba(59, 130, 246, 0.2);
+      color: #eff6ff;
+      border-bottom-color: #60a5fa;
+    }
+    .chk.done .term {
+      color: #7c8aa3;
+      border-bottom-color: rgba(124, 138, 163, 0.5);
+    }
+    /* Floating Popover */
+    #termPop {
+      position: fixed;
+      z-index: 9999;
+      max-width: min(310px, calc(100vw - 24px));
+      background: #1e2433;
+      border: 1px solid #3b82f6;
+      border-radius: 10px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      color: #eef1f6;
+      font-size: 12.5px;
+      line-height: 1.5;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      visibility: hidden;
+    }
+    #termPop.show {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+    #termPop .pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    #termPop .pop-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+    #termPop .pop-close {
+      background: none;
+      border: 0;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+    #termPop .pop-close:hover { color: #fff; }
+    #termPop .pop-body {
+      color: #dbe3f0;
     }
     .prog-bar {
       height: 8px;
       background: var(--card-2);
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0 16px;
+      margin: 8px 0 14px;
       border: 1px solid var(--border);
     }
     .prog-fill {
@@ -208,9 +294,7 @@
       background: linear-gradient(90deg, var(--accent), var(--ok));
       transition: width 0.25s ease;
     }
-    .phase {
-      margin-bottom: 16px;
-    }
+    .phase { margin-bottom: 16px; }
     .phase:last-child { margin-bottom: 0; }
     .phase-title {
       font-size: 13px;
@@ -227,13 +311,12 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 8px;
       background: var(--card-2);
       border: 1px solid transparent;
       cursor: pointer;
       font-size: 13px;
-      user-select: none;
     }
     .chk:hover { border-color: var(--border); }
     .chk input {
@@ -242,16 +325,18 @@
       width: 15px;
       height: 15px;
       flex-shrink: 0;
+      cursor: pointer;
     }
-    .chk.done span {
+    .chk-body { flex: 1; min-width: 0; }
+    .chk.done .chk-title {
       text-decoration: line-through;
       color: var(--muted);
     }
-    .chk small {
+    .chk-desc {
       display: block;
       color: var(--muted);
-      font-size: 11.5px;
-      margin-top: 1px;
+      font-size: 12px;
+      margin-top: 2px;
     }
     .svg-box {
       background: #12151c;
@@ -289,12 +374,12 @@
     <header>
       <div>
         <h1>ClockClock 24 · Bambu Lab A1 (8×3)</h1>
-        <p class="sub">256×256mm 베드 맞춤 풀 3D 프린팅 모듈형 조립 미리보기 &amp; 출력 체크리스트</p>
+        <p class="sub">256×256mm 베드 맞춤 풀 3D 프린팅 조립 미리보기 &amp; 출력 체크리스트</p>
       </div>
       <div class="badges">
-        <span class="badge accent">8×3 (24 Clocks · 48 Axes)</span>
+        <span class="badge accent">8×3 (24시계 · 48축)</span>
         <span class="badge">806 × 306 × 34.5 mm</span>
-        <span class="badge">Support-Free (서포트 0)</span>
+        <span class="badge">받침대(서포트) 없이 출력</span>
       </div>
     </header>
 
@@ -316,14 +401,14 @@
       </model-viewer>
       <div class="controls">
         <button onclick="setView('0deg 90deg 1.15m', this)" class="active">정면</button>
-        <button onclick="setView('180deg 90deg 1.15m', this)">후면 (PCB 8장)</button>
+        <button onclick="setView('180deg 90deg 1.15m', this)">후면 (기판 8장)</button>
         <button onclick="setView('30deg 65deg 1.15m', this)">등각뷰</button>
         <button onclick="setView('90deg 90deg 1.15m', this)">측면 (두께 34.5mm)</button>
         <button id="rotBtn" onclick="toggleRotate()">자동 회전</button>
         <div class="legend">
-          <span><i class="dot" style="background:#f2f2f5"></i>전면 베젤 (8조각)</span>
-          <span><i class="dot" style="background:#2e333d;border:1px solid #555"></i>바디 섀시 (8조각)</span>
-          <span><i class="dot" style="background:#1a945c"></i>Slave PCB (8장)</span>
+          <span><i class="dot" style="background:#f2f2f5"></i>앞면 테두리 판(베젤) 8조각</span>
+          <span><i class="dot" style="background:#2e333d;border:1px solid #555"></i>본체 틀(바디) 8조각</span>
+          <span><i class="dot" style="background:#1a945c"></i>회로기판(Slave PCB) 8장</span>
         </div>
       </div>
     </section>
@@ -331,14 +416,12 @@
     <!-- 2D Tile Split Map -->
     <section class="card" style="margin-bottom: 18px;">
       <h2>
-        8×3 타일 분할 &amp; Slave PCB 배치도
+        8×3 타일 분할 &amp; 회로기판 배치도
         <small>시계 원(Ø86mm)을 자르지 않는 8조각 분할 · 최대 타일 203 × 207.5 mm</small>
       </h2>
       <div class="svg-box">
         <svg viewBox="-430 -185 860 365" xmlns="http://www.w3.org/2000/svg">
-          <!-- Outer case 806x306 -->
           <rect x="-403" y="-153" width="806" height="306" rx="4" fill="#1b202b" stroke="#64748b" stroke-width="2"/>
-          <!-- PCB silhouettes (8 boards: cx-20 .. cx+40.2, y -120..120.1) -->
           <g fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="1" stroke-dasharray="4 3">
             <rect x="-370" y="-120" width="60.2" height="240.1"/>
             <rect x="-270" y="-120" width="60.2" height="240.1"/>
@@ -349,25 +432,20 @@
             <rect x="230"  y="-120" width="60.2" height="240.1"/>
             <rect x="330"  y="-120" width="60.2" height="240.1"/>
           </g>
-          <!-- 24 dial circles (D=86 -> R=43) -->
           <g fill="#0f1115" stroke="#94a3b8" stroke-width="1.5">
-            <!-- Row 2 (top, y=-100 in SVG) -->
             <circle cx="-350" cy="-100" r="43"/><circle cx="-250" cy="-100" r="43"/>
             <circle cx="-150" cy="-100" r="43"/><circle cx="-50"  cy="-100" r="43"/>
             <circle cx="50"   cy="-100" r="43"/><circle cx="150"  cy="-100" r="43"/>
             <circle cx="250"  cy="-100" r="43"/><circle cx="350"  cy="-100" r="43"/>
-            <!-- Row 1 (mid, y=0) -->
             <circle cx="-350" cy="0" r="43"/><circle cx="-250" cy="0" r="43"/>
             <circle cx="-150" cy="0" r="43"/><circle cx="-50"  cy="0" r="43"/>
             <circle cx="50"   cy="0" r="43"/><circle cx="150"  cy="0" r="43"/>
             <circle cx="250"  cy="0" r="43"/><circle cx="350"  cy="0" r="43"/>
-            <!-- Row 0 (bot, y=+100 in SVG) -->
             <circle cx="-350" cy="100" r="43"/><circle cx="-250" cy="100" r="43"/>
             <circle cx="-150" cy="100" r="43"/><circle cx="-50"  cy="100" r="43"/>
             <circle cx="50"   cy="100" r="43"/><circle cx="150"  cy="100" r="43"/>
-            <circle cx="250"  cy="100" r="43"/><circle cx="350" cy="100" r="43"/>
+            <circle cx="250"  cy="100" r="43"/><circle cx="350"  cy="100" r="43"/>
           </g>
-          <!-- Center dots -->
           <g fill="#3b82f6">
             <circle cx="-350" cy="-100" r="2.5"/><circle cx="-250" cy="-100" r="2.5"/><circle cx="-150" cy="-100" r="2.5"/><circle cx="-50" cy="-100" r="2.5"/>
             <circle cx="50" cy="-100" r="2.5"/><circle cx="150" cy="-100" r="2.5"/><circle cx="250" cy="-100" r="2.5"/><circle cx="350" cy="-100" r="2.5"/>
@@ -376,14 +454,12 @@
             <circle cx="-350" cy="100" r="2.5"/><circle cx="-250" cy="100" r="2.5"/><circle cx="-150" cy="100" r="2.5"/><circle cx="-50" cy="100" r="2.5"/>
             <circle cx="50" cy="100" r="2.5"/><circle cx="150" cy="100" r="2.5"/><circle cx="250" cy="100" r="2.5"/><circle cx="350" cy="100" r="2.5"/>
           </g>
-          <!-- Tile seam lines -->
           <g stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4">
             <line x1="-200" y1="-153" x2="-200" y2="153"/>
             <line x1="0"    y1="-153" x2="0"    y2="153"/>
             <line x1="200"  y1="-153" x2="200"  y2="153"/>
             <line x1="-403" y1="50"   x2="403"  y2="50"/>
           </g>
-          <!-- Labels -->
           <g fill="#fbbf24" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">
             <text x="-301" y="-161">top_left (203×203)</text>
             <text x="-100" y="-161">top_mid #1 (200×203)</text>
@@ -406,24 +482,45 @@
           <small id="progText">0 / 0 완료</small>
         </h2>
         <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        <div class="tip-bar">
+          💡 <button type="button" class="term" data-term="demo">파란 점선 밑줄</button> 용어를 마우스로 올리거나 탭하면 그 자리에서 바로 설명이 뜹니다.
+        </div>
 
         <div id="checklist"></div>
         <div style="margin-top:12px; text-align:right;">
-          <button onclick="resetChecks()" style="font-size:12px;color:var(--muted);">체크 초기화</button>
+          <button type="button" class="btn-ghost" onclick="resetChecks()" style="font-size:12px;color:var(--muted);">체크 초기화</button>
         </div>
       </section>
 
       <!-- Specs & Parts -->
       <div class="grid">
         <section class="card">
-          <h2>핵심 치수 (Gerber · 캘리퍼 실측)</h2>
+          <h2>핵심 치수 (실측 기준)</h2>
           <div class="specs">
-            <div class="spec-box"><div class="k">전체 외곽</div><div class="v">806 × 306 × 34.5 mm</div></div>
-            <div class="spec-box"><div class="k">시계 피치 (PCB 고정)</div><div class="v">100.0 × 100.0 mm</div></div>
-            <div class="spec-box"><div class="k">오목 다이얼 / 깊이</div><div class="v">Ø86.0 mm / 8.0 mm</div></div>
-            <div class="spec-box"><div class="k">전면 축 돌출 여유</div><div class="v">9.99 mm (바늘 6.2mm)</div></div>
-            <div class="spec-box"><div class="k">시침 / 분침 축</div><div class="v">Ø4.05 / Ø1.50 mm</div></div>
-            <div class="spec-box"><div class="k">Slave PCB 1장</div><div class="v">60.2 × 240.1 mm</div></div>
+            <div class="spec-box">
+              <div class="k">전체 외곽 크기</div>
+              <div class="v">806 × 306 × 34.5 mm</div>
+            </div>
+            <div class="spec-box">
+              <div class="k"><button type="button" class="term" data-term="pitch">시계 간격(피치)</button></div>
+              <div class="v">100.0 × 100.0 mm</div>
+            </div>
+            <div class="spec-box">
+              <div class="k"><button type="button" class="term" data-term="recess">오목 다이얼 / 깊이</button></div>
+              <div class="v">Ø86.0 mm / 8.0 mm</div>
+            </div>
+            <div class="spec-box">
+              <div class="k"><button type="button" class="term" data-term="shaft_protrusion">앞면 축 돌출 여유</button></div>
+              <div class="v">9.99 mm (바늘 6.2mm)</div>
+            </div>
+            <div class="spec-box">
+              <div class="k">시침 / 분침 축 굵기</div>
+              <div class="v">Ø4.05 / Ø1.50 mm</div>
+            </div>
+            <div class="spec-box">
+              <div class="k"><button type="button" class="term" data-term="slave_pcb">Slave PCB</button> 1장</div>
+              <div class="v">60.2 × 240.1 mm</div>
+            </div>
           </div>
         </section>
 
@@ -431,41 +528,52 @@
           <h2>Bambu Studio 권장 세팅</h2>
           <table>
             <thead>
-              <tr><th>구분</th><th>노즐</th><th>레이어</th><th>비고</th></tr>
+              <tr><th>부품</th><th>노즐</th><th><button type="button" class="term" data-term="layer">층 두께</button></th><th>핵심 설정</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td>바늘 (<code>FIT</code> / <code>plate</code>)</td>
-                <td><strong>0.2mm</strong></td>
+                <td>시계 바늘<br><small style="color:var(--muted)"><code>FIT</code> / <code>plate</code></small></td>
+                <td><button type="button" class="term" data-term="nozzle02"><strong>0.2mm</strong></button></td>
                 <td>0.10mm</td>
-                <td>Matte PLA · 외벽 저속 · 엘리펀트풋 보정 0.15mm</td>
+                <td>
+                  <button type="button" class="term" data-term="matte_pla">Matte PLA</button> · 외벽 저속 ·
+                  <button type="button" class="term" data-term="elephant">엘리펀트 풋 보정</button> 0.15mm
+                </td>
               </tr>
               <tr>
-                <td>베젤 / 바디 / 커버</td>
-                <td><strong>0.4mm</strong></td>
+                <td>케이스 본품<br><small style="color:var(--muted)">베젤·바디·커버</small></td>
+                <td><button type="button" class="term" data-term="nozzle04"><strong>0.4mm</strong></button></td>
                 <td>0.20mm</td>
-                <td>서포트 OFF · 벽 3줄 · Gyroid 15% · 앞면 바닥 배치</td>
+                <td>
+                  <button type="button" class="term" data-term="support">받침대(서포트) 끄기</button> ·
+                  <button type="button" class="term" data-term="walls">벽 3줄</button> ·
+                  <button type="button" class="term" data-term="gyroid">Gyroid 15%</button>
+                </td>
               </tr>
               <tr>
-                <td>납땜 지그 / 브래킷</td>
-                <td><strong>0.4mm</strong></td>
+                <td>지그 · 브래킷</td>
+                <td><button type="button" class="term" data-term="nozzle04"><strong>0.4mm</strong></button></td>
                 <td>0.20mm</td>
-                <td>PLA+ 또는 PETG · 벽 4줄 · 채움 25%</td>
+                <td>
+                  <button type="button" class="term" data-term="pla_plus">PLA+</button> 또는
+                  <button type="button" class="term" data-term="petg">PETG</button> ·
+                  <button type="button" class="term" data-term="walls">벽 4줄</button> · 채움 25%
+                </td>
               </tr>
             </tbody>
           </table>
         </section>
 
         <section class="card">
-          <h2>체결용 M3 나사 BOM</h2>
+          <h2>조립용 <button type="button" class="term" data-term="m3">M3 나사</button> 목록</h2>
           <table>
             <thead>
-              <tr><th>규격</th><th class="num">수량</th><th>용도</th></tr>
+              <tr><th>규격</th><th class="num">수량</th><th>어디에 쓰나요?</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>M3 × 8mm</code> 둥근머리</td><td class="num">약 150개</td><td>베젤↔바디, PCB 스탠드오프, 후면 커버</td></tr>
-              <tr><td><code>M3 × 10mm</code> + 너트</td><td class="num">약 30세트</td><td>인접 바디 타일 격벽 결합</td></tr>
-              <tr><td><code>M3 × 14mm</code> 나사</td><td class="num">4개</td><td>벽걸이 키홀 브래킷 2개 고정</td></tr>
+              <tr><td><code>M3 × 8mm</code> 둥근머리</td><td class="num">약 150개</td><td>베젤↔바디, 기판 고정 기둥, 후면 커버</td></tr>
+              <tr><td><code>M3 × 10mm</code> + 너트</td><td class="num">약 30세트</td><td>옆 타일끼리 <button type="button" class="term" data-term="rib">칸막이 벽(격벽)</button> 결합</td></tr>
+              <tr><td><code>M3 × 14mm</code> 나사</td><td class="num">4개</td><td><button type="button" class="term" data-term="keyhole">벽걸이 브래킷</button> 2개 고정</td></tr>
             </tbody>
           </table>
         </section>
@@ -479,6 +587,15 @@
     <footer>
       <a href="/">← yesj1234.github.io 홈으로</a>
     </footer>
+  </div>
+
+  <!-- Shared Inline Term Popover -->
+  <div id="termPop" role="tooltip" aria-hidden="true">
+    <div class="pop-head">
+      <span class="pop-title" id="popTitle"></span>
+      <button type="button" class="pop-close" id="popClose" aria-label="닫기">×</button>
+    </div>
+    <div class="pop-body" id="popBody"></div>
   </div>
 
   <script>
@@ -498,49 +615,87 @@
       btn.classList.toggle('active', on);
     }
 
+    // Inline Glossary Definitions (plain Korean)
+    const GLOSSARY = {
+      demo: ['제자리 용어 설명', '별도 용어사전을 찾으러 내려갈 필요 없이, 궁금한 단어만 올리거나 탭해서 바로 뜻만 보고 이어서 작업할 수 있습니다.'],
+      nozzle02: ['0.2mm 정밀 노즐', '플라스틱이 나오는 붓촉이 아주 가는 노즐입니다. 속도는 느리지만 1.5mm 분침 구멍처럼 초소형 부품을 칼같이 뽑을 때 씁니다.'],
+      nozzle04: ['0.4mm 기본 노즐', 'A1에 기본 장착된 표준 노즐입니다. 출력 속도가 빠르고 튼튼해서 케이스·지그·커버에 적합합니다.'],
+      layer: ['층 두께 (레이어 높이)', '플라스틱을 한 층씩 쌓는 두께입니다. 0.10mm는 결이 거의 안 보일 만큼 곱고, 0.20mm는 속도와 품질의 균형이 좋습니다.'],
+      matte_pla: ['Matte PLA (무광 플라스틱)', '빛 반사가 적은 무광 필라멘트입니다. 시계 바늘이나 앞면 테두리에 쓰면 번들거리지 않고 고급스럽게 보입니다.'],
+      pla_plus: ['PLA+ (강화 PLA)', '일반 PLA보다 덜 부러지고 튼튼하게 개량된 필라멘트입니다. 힘을 받는 지그·본체 틀에 추천합니다.'],
+      petg: ['PETG 필라멘트', 'PLA보다 열과 충격에 조금 더 강한 플라스틱입니다. 벽걸이 브래킷처럼 하중을 받는 부품에 좋습니다.'],
+      support: ['받침대(서포트) 끄기', '공중에 뜬 부분을 받쳐주는 임시 기둥입니다. 떼어내면 자국이 남는데, 이번 도면은 서포트 없이 뽑히도록 설계해 끄고 출력하면 됩니다.'],
+      pei: ['PEI 바닥 마감 (앞면 바닥)', '프린터 바닥 철판(PEI 판)에 닿는 면이 가장 평평하고 매끈하게 나옵니다. 시계 정면(베젤 앞면·바늘 앞면)이 바닥을 향하게 출력합니다.'],
+      walls: ['벽 3줄 / 4줄 (외벽 두께)', '부품 겉테두리를 몇 겹 감을지 정하는 설정입니다. 겹이 많을수록 나사를 조여도 깨지지 않고 단단합니다.'],
+      gyroid: ['Gyroid 15% (내부 채움)', '부품 속을 100% 꽉 채우면 무겁고 오래 걸려서, 속을 15% 밀도의 물결 격자(Gyroid)로 채워 가볍고 튼튼하게 만듭니다.'],
+      elephant: ['엘리펀트 풋 보정 (0.15mm)', '첫 층이 바닥에 눌려 코끼리 발처럼 밑단이 살짝 퍼지는 현상을 줄여줍니다. 이걸 켜야 바늘의 1.5mm 구멍 입구가 좁아지지 않습니다.'],
+      fit: ['구멍 크기 피팅 테스트 (FIT_*.stl)', '3D 프린터는 플라스틱이 식으며 구멍이 설계보다 약간 작게 나옵니다. 여유값(clear) 0.15~0.40mm 5단계를 미리 뽑아 모터 축에 꽂아보고 딱 맞는 값을 찾습니다.'],
+      jig: ['직각 납땜 지그 (pcb_soldering_jig)', '기판에 모터 3개를 납땜할 때 손으로 잡으면 삐뚤어지기 쉽습니다. 모터와 기판을 틀에 끼워 정확히 90도 직각으로 고정해 주는 보조 거치대입니다.'],
+      bezel: ['앞면 테두리 판 (베젤)', '시계 앞면에 동그란 구멍(Ø86mm)이 뚫려 움푹 들어간 시계판을 만들어주는 8mm 두께의 겉면 판입니다.'],
+      body: ['본체 틀 (바디 섀시)', '베젤 뒤에 붙어 모터 축이 통과하는 바닥판 + 기판을 고정하는 기둥 + 옆 타일 결합 벽이 한 몸으로 된 틀입니다.'],
+      standoff: ['기판 띄움 기둥 (스탠드오프 보스)', '회로기판이 바닥에 바로 닿지 않게 4.5mm 띄워 받쳐주고, M3 나사로 고정할 수 있게 솟아 있는 원통 기둥입니다.'],
+      rib: ['칸막이 벽 (격벽)', '8조각 타일이 서로 맞닿는 내부 벽입니다. 구멍을 맞춘 뒤 M3×10mm 볼트·너트로 조여 한 판처럼 단단히 묶어줍니다.'],
+      recess: ['오목 다이얼 & 깊이 8mm', '앞면 베젤(8mm)만큼 움푹 파인 원형 공간 안에서 시침과 분침이 걸리지 않고 회전하도록 만든 구조입니다.'],
+      shaft_protrusion: ['앞면 축 돌출 여유 (9.99mm)', '모터 축이 기판과 바탕판을 통과해 앞쪽으로 튀어나오는 길이입니다. 바늘 2장 높이(6.2mm)보다 여유가 있어 넉넉히 꽂힙니다.'],
+      pitch: ['시계 간격 (피치 100mm)', '시계 중심에서 옆·아래 시계 중심까지의 거리입니다. 입고된 PCB 모터 구멍 간격이 세로 100mm 고정이라 이에 맞췄습니다.'],
+      slave_pcb: ['Slave PCB (회로기판)', '시계 3개(모터 3개)를 담당하는 초록색 기판입니다. 8장 모두 같은 기판이며, 그중 1장에 Wi-Fi 칩을 꽂으면 전체를 지휘하는 Master가 됩니다.'],
+      master_access: ['Master 점검구', '8개 보드 중 메인(Master) 보드의 USB·전원에 접근하기 편하도록 후면 커버에 뚫어둔 창입니다.'],
+      keyhole: ['벽걸이 키홀 브래킷', '열쇠구멍 모양 구멍이 뚫린 걸이 부품입니다. 벽에 박은 나사 머리를 큰 구멍에 넣고 아래로 내려 걸어 고정합니다.'],
+      m3: ['M3 나사 규격', 'M3은 나사 굵기 3mm를 뜻하고, 뒤의 8mm/10mm/14mm는 나사 길이입니다.'],
+      vid6606: ['VID6606 드라이버 칩', '모터 2개(4축)를 부드럽게 돌려주는 핵심 부품입니다. 보드당 2개씩 표면실장(납땜)합니다.'],
+      dip: ['DIP 스위치', '똑같은 보드 8장에 각각 1~8번 번호(I2C 주소)를 지정해 주는 작은 스위치입니다.'],
+      jst: ['JST 커넥터 (JST-XH)', '보드 8장끼리 전원과 통신선을 꽂아 이어주는 흰색 커넥터입니다.'],
+      pico: ['Raspberry Pi Pico', '각 보드에 1개씩 올라가 모터 3개를 실제로 제어하는 소형 컨트롤러입니다.'],
+      short_check: ['쇼트 점검 (합선 검사)', '전원을 넣기 전에 납땜 실수로 +5V와 GND가 붙어버리지 않았는지 멀티미터 도통(삐-) 모드로 미리 확인하는 안전 검사입니다.'],
+      board_test: ['board_test.ino', '보드 1장 납땜을 마친 뒤 모터 3개(시침·분침 6축)가 정상 회전하는지 확인하는 아두이노 테스트 코드입니다.'],
+      zeroing: ['영점 맞추기', '마지막에 바늘 48개를 모두 12시 방향(기준 각도)에 나란히 맞춰 꽂는 작업입니다.']
+    };
+
+    const t = (key, label) => `<button type="button" class="term" data-term="${key}">${label}</button>`;
+
     const ITEMS = [
       {
-        phase: '1단계 · 테스트 & 납땜 지그',
+        phase: '1단계 · 테스트 & 납땜 도구 먼저 뽑기',
         items: [
-          ['jig', 'pcb_soldering_jig.stl 출력 (71.9×249.8×12.5mm)', '0.4mm 노즐 · PLA+ 권장 · 1피스 통짜'],
-          ['fit', 'out_3d/FIT_*.stl 10종 출력 & 모터 축 피팅 확정', '0.2mm 노즐 · 확정 clear 값을 hands3d.py에 반영'],
-          ['t1x1', 'test_1x1_bezel + body.stl 출력 & 1시계 조립 검증', '0.4mm 노즐 · 바늘 간섭·오목 깊이 확인'],
+          ['jig', `${t('jig', '직각 납땜 지그')} 출력 (<code>pcb_soldering_jig.stl</code>)`, `${t('nozzle04', '0.4mm 노즐')} · ${t('pla_plus', 'PLA+')} 추천 · A1 한 판에 통째로 출력 (71.9×249.8mm)`],
+          ['fit', `바늘 ${t('fit', '구멍 크기 피팅 테스트')} 10종 출력 &amp; 모터 축에 끼워보기`, `${t('nozzle02', '0.2mm 노즐')} · 딱 맞는 여유값(clear)을 <code>hands3d.py</code>에 반영`],
+          ['t1x1', `시계 1개 테스트 케이스 출력 (<code>test_1x1_bezel/body.stl</code>)`, `${t('nozzle04', '0.4mm 노즐')} · 바늘이 ${t('recess', '오목 공간')}에 안 걸리는지 사전 검증`],
         ]
       },
       {
-        phase: '2단계 · 바늘 본품 (0.2mm 노즐)',
+        phase: '2단계 · 시계 바늘 48개 본품 출력',
         items: [
-          ['h_hour', 'hand_hour_plate_28.stl 출력 (시침 24 + 여분 4)', '176.5×97.8mm · Matte PLA'],
-          ['h_min',  'hand_min_plate_28.stl 출력 (분침 24 + 여분 4)', '174.0×96.5mm · Matte PLA'],
+          ['h_hour', `시침 28개 한 판 출력 (<code>hand_hour_plate_28.stl</code>)`, `${t('nozzle02', '0.2mm 노즐')} · ${t('matte_pla', 'Matte PLA')} · 24개 + 여분 4개`],
+          ['h_min',  `분침 28개 한 판 출력 (<code>hand_min_plate_28.stl</code>)`, `${t('nozzle02', '0.2mm 노즐')} · ${t('matte_pla', 'Matte PLA')} · ${t('elephant', '엘리펀트 풋 보정')} 0.15mm`],
         ]
       },
       {
-        phase: '3단계 · 전면 베젤 8조각 (0.4mm 노즐 · 앞면 바닥)',
+        phase: '3단계 · 앞면 테두리 판(베젤) 8조각 출력',
         items: [
-          ['bz_tl', 'bezel_top_left_x1.stl (203×203×8mm)', '서포트 OFF · PEI 바닥 마감'],
-          ['bz_tm1', 'bezel_top_mid_x2.stl — #1 (200×203×8mm)', '2개 중 1번째'],
-          ['bz_tm2', 'bezel_top_mid_x2.stl — #2 (200×203×8mm)', '2개 중 2번째'],
-          ['bz_tr', 'bezel_top_right_x1.stl (203×203×8mm)', ''],
-          ['bz_bl', 'bezel_bot_left_x1.stl (203×103×8mm)', ''],
-          ['bz_bm1', 'bezel_bot_mid_x2.stl — #1 (200×103×8mm)', '2개 중 1번째'],
-          ['bz_bm2', 'bezel_bot_mid_x2.stl — #2 (200×103×8mm)', '2개 중 2번째'],
-          ['bz_br', 'bezel_bot_right_x1.stl (203×103×8mm)', ''],
+          ['bz_tl',  `${t('bezel', '베젤')} 상단 왼쪽 — <code>bezel_top_left_x1.stl</code> (203×203mm)`, `${t('support', '서포트 끄기')} · ${t('pei', 'PEI 바닥 마감')} (앞면이 바닥을 보게)`],
+          ['bz_tm1', `${t('bezel', '베젤')} 상단 중앙 #1 — <code>bezel_top_mid_x2.stl</code> (200×203mm)`, '같은 파일 2개 중 1번째'],
+          ['bz_tm2', `${t('bezel', '베젤')} 상단 중앙 #2 — <code>bezel_top_mid_x2.stl</code> (200×203mm)`, '같은 파일 2개 중 2번째'],
+          ['bz_tr',  `${t('bezel', '베젤')} 상단 오른쪽 — <code>bezel_top_right_x1.stl</code> (203×203mm)`, ''],
+          ['bz_bl',  `${t('bezel', '베젤')} 하단 왼쪽 — <code>bezel_bot_left_x1.stl</code> (203×103mm)`, ''],
+          ['bz_bm1', `${t('bezel', '베젤')} 하단 중앙 #1 — <code>bezel_bot_mid_x2.stl</code> (200×103mm)`, '같은 파일 2개 중 1번째'],
+          ['bz_bm2', `${t('bezel', '베젤')} 하단 중앙 #2 — <code>bezel_bot_mid_x2.stl</code> (200×103mm)`, '같은 파일 2개 중 2번째'],
+          ['bz_br',  `${t('bezel', '베젤')} 하단 오른쪽 — <code>bezel_bot_right_x1.stl</code> (203×103mm)`, ''],
         ]
       },
       {
-        phase: '4단계 · 바디 섀시 8조각 + 후면 커버 + 벽걸이',
+        phase: '4단계 · 본체 틀(바디) 8조각 + 후면 커버 + 벽걸이',
         items: [
-          ['bd_top', 'body_top_left / mid×2 / right (4조각, 최대 203×207.5mm)', 'PCB 스탠드오프 보스 일체형 · 서포트 OFF'],
-          ['bd_bot', 'body_bot_left / mid×2 / right (4조각, 최대 203×103mm)', '상단 탭과 퍼즐 결합 · M3 격벽 볼트 체결'],
-          ['rear',   'rear_* 후면 커버 8조각 (2.4mm) + wall_mount_bracket ×2', 'Master 점검구·환기구·벽걸이 브래킷'],
+          ['bd_top', `${t('body', '바디')} 상단 4조각 (<code>body_top_left / mid×2 / right</code>)`, `${t('standoff', '기판 띄움 기둥')} 일체형 · ${t('support', '서포트 끄기')}`],
+          ['bd_bot', `${t('body', '바디')} 하단 4조각 (<code>body_bot_left / mid×2 / right</code>)`, `상단 탭과 끼워 맞춘 뒤 ${t('rib', '칸막이 벽')}을 M3 볼트로 결합`],
+          ['rear',   `후면 커버 8조각 (<code>rear_*</code>) + ${t('keyhole', '벽걸이 브래킷')} 2개`, `${t('master_access', 'Master 점검구')}·환기구 포함`],
         ]
       },
       {
-        phase: '5단계 · PCB 납땜 & 최종 조립',
+        phase: '5단계 · 회로기판 납땜 & 최종 조립',
         items: [
-          ['sold1', '실전 PCB 1장 납땜 + 쇼트 점검 + board_test.ino 통과', 'VID6606 → DIP/JST → Pico → 모터(지그 사용)'],
-          ['sold7', '나머지 Slave PCB 7장 일괄 납땜 & 동작 확인', '총 8보드 / 24시계 / 48축'],
-          ['asm',   '8×3 프레임 결합 → PCB 8장 고정 → 바늘 48개 장착 & 영점', 'M3 볼트/너트 체결 후 시운전'],
+          ['sold1', `실전 ${t('slave_pcb', '기판')} 1장 납땜 → ${t('short_check', '쇼트 점검')} → ${t('board_test', '동작 테스트')}`, `순서: ${t('vid6606', 'VID6606')} → ${t('dip', 'DIP')}·${t('jst', 'JST')} → ${t('pico', 'Pico')} → 모터(${t('jig', '지그')} 사용)`],
+          ['sold7', `나머지 ${t('slave_pcb', '기판')} 7장 일괄 납땜 &amp; 동작 확인`, '총 8보드 · 24시계 · 48축 검증'],
+          ['asm',   `8×3 프레임 결합 → 기판 8장 고정 → 바늘 48개 ${t('zeroing', '영점 맞추기')}`, `${t('m3', 'M3 나사')}로 체결 후 최종 시운전`],
         ]
       }
     ];
@@ -560,10 +715,13 @@
               total++;
               const checked = !!state[id];
               if (checked) done++;
-              return `<label class="chk ${checked ? 'done' : ''}">
-                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${id}', this.checked)" />
-                <span>${title}${desc ? `<small>${desc}</small>` : ''}</span>
-              </label>`;
+              return `<div class="chk ${checked ? 'done' : ''}" data-chk-id="${id}">
+                <input type="checkbox" ${checked ? 'checked' : ''} aria-label="완료 체크" />
+                <div class="chk-body">
+                  <div class="chk-title">${title}</div>
+                  ${desc ? `<span class="chk-desc">${desc}</span>` : ''}
+                </div>
+              </div>`;
             }).join('')}
           </div>
         </div>
@@ -572,11 +730,19 @@
       document.getElementById('progFill').style.width = `${(done / total) * 100}%`;
     }
 
-    window.toggleCheck = (id, val) => {
-      state[id] = val;
+    // Checkbox toggling (ignores clicks on .term buttons!)
+    document.getElementById('checklist').addEventListener('click', (e) => {
+      if (e.target.closest('.term')) return;
+      const row = e.target.closest('.chk');
+      if (!row) return;
+      const id = row.dataset.chkId;
+      const cb = row.querySelector('input[type="checkbox"]');
+      const next = e.target === cb ? cb.checked : !state[id];
+      state[id] = next;
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
       renderChecks();
-    };
+    });
+
     window.resetChecks = () => {
       if (!confirm('체크리스트를 초기화할까요?')) return;
       state = {};
@@ -585,6 +751,87 @@
     };
 
     renderChecks();
+
+    // ── Floating Inline Term Popover (Hover on Desktop + Tap on Mobile) ──
+    const pop = document.getElementById('termPop');
+    const popTitle = document.getElementById('popTitle');
+    const popBody = document.getElementById('popBody');
+    const popClose = document.getElementById('popClose');
+    let activeTermEl = null;
+    let pinned = false;
+    let hideTimer = null;
+
+    function positionPop(el) {
+      const r = el.getBoundingClientRect();
+      pop.style.left = '0px';
+      pop.style.top = '0px';
+      const pr = pop.getBoundingClientRect();
+      const pad = 12;
+      let left = r.left + r.width / 2 - pr.width / 2;
+      left = Math.max(pad, Math.min(window.innerWidth - pr.width - pad, left));
+      let top = r.top - pr.height - 10;
+      if (top < pad) top = r.bottom + 10;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function showPop(el, isPin = false) {
+      clearTimeout(hideTimer);
+      const key = el.dataset.term;
+      const entry = GLOSSARY[key];
+      if (!entry) return;
+      if (activeTermEl && activeTermEl !== el) activeTermEl.classList.remove('open');
+      activeTermEl = el;
+      pinned = isPin;
+      el.classList.add('open');
+      popTitle.textContent = entry[0];
+      popBody.textContent = entry[1];
+      pop.setAttribute('aria-hidden', 'false');
+      pop.classList.add('show');
+      positionPop(el);
+    }
+
+    function hidePop() {
+      clearTimeout(hideTimer);
+      if (activeTermEl) activeTermEl.classList.remove('open');
+      activeTermEl = null;
+      pinned = false;
+      pop.classList.remove('show');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.term');
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTermEl === btn && pinned) hidePop();
+        else showPop(btn, true);
+        return;
+      }
+      if (!e.target.closest('#termPop')) hidePop();
+    });
+
+    // Desktop hover support (ignored when touch-pinned)
+    document.addEventListener('mouseover', (e) => {
+      const btn = e.target.closest('.term');
+      if (btn && !pinned) showPop(btn, false);
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (pinned) return;
+      const btn = e.target.closest('.term');
+      if (btn) {
+        hideTimer = setTimeout(() => {
+          if (!pop.matches(':hover')) hidePop();
+        }, 120);
+      }
+    });
+    pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    pop.addEventListener('mouseleave', () => { if (!pinned) hidePop(); });
+    popClose.addEventListener('click', (e) => { e.stopPropagation(); hidePop(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hidePop(); });
+    window.addEventListener('scroll', () => { if (activeTermEl) positionPop(activeTermEl); }, { passive: true });
+    window.addEventListener('resize', () => { if (activeTermEl) positionPop(activeTermEl); });
   </script>
 </body>
 </html>
